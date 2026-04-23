@@ -1,0 +1,2738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M-Kulima Connect | Farmer-Buyer Marketplace</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Leaflet Maps CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary-green: #27AE60;
+            --secondary-yellow: #F2C94C;
+            --light-bg: #F8F9FA;
+            --dark-text: #333333;
+            --light-text: #666666;
+            --white: #FFFFFF;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --border-radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background-color: var(--white);
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background-color: var(--primary-green);
+            color: var(--white);
+            padding: 20px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 8px;
+        }
+
+        .notification-badge {
+            background-color: var(--secondary-yellow);
+            color: var(--dark-text);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* ===== NAVIGATION ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 400px;
+            margin: 0 auto;
+            background-color: var(--white);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-top: 1px solid #eee;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--light-text);
+            text-decoration: none;
+            font-size: 12px;
+            transition: all 0.3s;
+            cursor: pointer;
+            background: none;
+            border: none;
+            width: 20%;
+        }
+
+        .nav-item.active {
+            color: var(--primary-green);
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .nav-item.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ===== SCREENS ===== */
+        .screen {
+            display: none;
+            padding: 16px;
+            padding-bottom: 70px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* ===== ONBOARDING SCREEN ===== */
+        .language-toggle {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .lang-btn {
+            padding: 10px 24px;
+            border: 2px solid var(--primary-green);
+            background: transparent;
+            color: var(--primary-green);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .lang-btn.active {
+            background-color: var(--primary-green);
+            color: var(--white);
+        }
+
+        .lang-btn:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .lang-btn:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .welcome-text {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin: 40px 0 20px;
+            color: var(--primary-green);
+        }
+
+        .phone-input {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            margin: 20px 0;
+        }
+
+        .cta-button {
+            background-color: var(--primary-green);
+            color: var(--white);
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 10px 0;
+        }
+
+        .cta-button:hover {
+            background-color: #219653;
+        }
+
+        .secondary-button {
+            background-color: var(--secondary-yellow);
+            color: var(--dark-text);
+        }
+
+        .danger-button {
+            background-color: #e74c3c;
+            color: var(--white);
+        }
+
+        /* ===== DASHBOARD SCREENS ===== */
+        .greeting {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: var(--dark-text);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background-color: var(--light-bg);
+            padding: 16px;
+            border-radius: var(--border-radius);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--light-text);
+            margin-top: 4px;
+        }
+
+        .activity-list {
+            background-color: var(--light-bg);
+            border-radius: var(--border-radius);
+            padding: 16px;
+            margin-top: 24px;
+        }
+
+        .activity-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--secondary-yellow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+        }
+
+        /* ===== LISTING SCREEN ===== */
+        .camera-container {
+            width: 100%;
+            height: 300px;
+            background-color: #333;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        #camera-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .camera-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .capture-btn {
+            background-color: var(--primary-green);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .quantity-selector {
+            display: flex;
+            gap: 8px;
+        }
+
+        .unit-btn {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .unit-btn.active {
+            background-color: var(--primary-green);
+            color: var(--white);
+            border-color: var(--primary-green);
+        }
+
+        /* ===== BUYER HOME SCREEN ===== */
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 24px;
+        }
+
+        .filter-btn {
+            background-color: var(--primary-green);
+            color: var(--white);
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .filter-tags {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+        }
+
+        .filter-tag {
+            padding: 8px 16px;
+            background-color: var(--light-bg);
+            border-radius: 20px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .filter-tag.active {
+            background-color: var(--primary-green);
+            color: var(--white);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .product-card {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 120px;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: var(--light-text);
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 12px;
+        }
+
+        .product-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-green);
+            margin-bottom: 4px;
+        }
+
+        .product-distance {
+            font-size: 12px;
+            color: var(--light-text);
+            margin-bottom: 8px;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+        }
+
+        .stars {
+            color: var(--secondary-yellow);
+            margin-right: 4px;
+        }
+
+        /* ===== PRODUCT DETAILS SCREEN ===== */
+        .product-hero {
+            width: 100%;
+            height: 250px;
+            background-color: #ddd;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .product-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .farmer-card {
+            background-color: var(--light-bg);
+            border-radius: var(--border-radius);
+            padding: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .farmer-avatar {
+            width: 60px;
+            height: 60px;
+            background-color: var(--secondary-yellow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 16px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .map-container {
+            width: 100%;
+            height: 200px;
+            border-radius: var(--border-radius);
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .action-buttons button {
+            flex: 1;
+        }
+
+        /* ===== PAYMENT SCREENS ===== */
+        .payment-methods {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .payment-method {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .payment-method.selected {
+            border-color: var(--primary-green);
+            background-color: rgba(39, 174, 96, 0.05);
+        }
+
+        .payment-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--light-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            font-size: 20px;
+        }
+
+        .payment-info {
+            flex: 1;
+        }
+
+        .payment-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .payment-desc {
+            font-size: 12px;
+            color: var(--light-text);
+        }
+
+        .mpesa-form {
+            background-color: var(--light-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin: 20px 0;
+        }
+
+        .payment-amount {
+            font-size: 32px;
+            font-weight: 700;
+            text-align: center;
+            color: var(--primary-green);
+            margin: 20px 0;
+        }
+
+        /* ===== MAPS ===== */
+        #map {
+            width: 100%;
+            height: 200px;
+            border-radius: var(--border-radius);
+        }
+
+        .leaflet-container {
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        /* ===== MESSAGES SCREEN ===== */
+        .messages-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .messages-search {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 24px;
+            margin-bottom: 20px;
+        }
+
+        .conversation-list {
+            background-color: var(--light-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .conversation-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .conversation-item:hover {
+            background-color: #f0f0f0;
+        }
+
+        .conversation-item.unread {
+            background-color: rgba(39, 174, 96, 0.05);
+        }
+
+        .conversation-avatar {
+            width: 50px;
+            height: 50px;
+            background-color: var(--secondary-yellow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 16px;
+        }
+
+        .conversation-info {
+            flex: 1;
+        }
+
+        .conversation-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .conversation-preview {
+            font-size: 14px;
+            color: var(--light-text);
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .conversation-time {
+            font-size: 12px;
+            color: var(--light-text);
+            text-align: right;
+        }
+
+        .unread-badge {
+            background-color: var(--primary-green);
+            color: var(--white);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        /* ===== CHAT SCREEN ===== */
+        .chat-header {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid #eee;
+            background-color: var(--white);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: var(--secondary-yellow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+        }
+
+        .chat-info {
+            flex: 1;
+        }
+
+        .chat-name {
+            font-weight: 600;
+        }
+
+        .chat-status {
+            font-size: 12px;
+            color: var(--primary-green);
+        }
+
+        .chat-messages {
+            padding: 16px;
+            min-height: 400px;
+            max-height: 500px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.received {
+            background-color: #f0f0f0;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.sent {
+            background-color: var(--primary-green);
+            color: var(--white);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 10px;
+            color: var(--light-text);
+            text-align: right;
+            margin-top: 4px;
+        }
+
+        .message.sent .message-time {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 16px;
+            gap: 12px;
+            border-top: 1px solid #eee;
+            background-color: var(--white);
+            position: sticky;
+            bottom: 60px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 24px;
+        }
+
+        .send-button {
+            background-color: var(--primary-green);
+            color: var(--white);
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* ===== PROFILE SCREEN ===== */
+        .profile-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px;
+            background: linear-gradient(135deg, var(--primary-green), #2ECC71);
+            color: var(--white);
+            border-radius: 0 0 24px 24px;
+            margin: -16px -16px 24px -16px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background-color: var(--secondary-yellow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin-bottom: 16px;
+            border: 4px solid var(--white);
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .profile-role {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .profile-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            text-align: center;
+        }
+
+        .profile-stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-stat-value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .profile-stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .profile-section {
+            background-color: var(--light-bg);
+            border-radius: var(--border-radius);
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .profile-section-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--primary-green);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profile-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .profile-item:last-child {
+            border-bottom: none;
+        }
+
+        .profile-item-label {
+            color: var(--light-text);
+        }
+
+        .profile-item-value {
+            font-weight: 600;
+        }
+
+        .profile-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .profile-action-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background-color: var(--light-bg);
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .profile-action-btn:hover {
+            background-color: #e9e9e9;
+        }
+
+        .profile-action-btn i {
+            width: 24px;
+            color: var(--primary-green);
+        }
+
+        /* ===== UTILITY CLASSES ===== */
+        .text-center { text-align: center; }
+        .mt-20 { margin-top: 20px; }
+        .mb-20 { margin-bottom: 20px; }
+        .hidden { display: none; }
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--white);
+        }
+
+        .dark-back-btn {
+            color: var(--dark-text);
+        }
+
+        .screen-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        /* ===== AUTH OVERLAY ===== */
+        .auth-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .auth-overlay.active {
+            display: flex;
+        }
+
+        .auth-modal {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .auth-icon {
+            width: 80px;
+            height: 80px;
+            background-color: var(--primary-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: white;
+            margin: 0 auto 20px;
+        }
+
+        .auth-message {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--dark-text);
+        }
+
+        .auth-description {
+            color: var(--light-text);
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        /* ===== LOADING ===== */
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--light-bg);
+            border-top: 5px solid var(--primary-green);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- AUTHENTICATION OVERLAY -->
+        <div class="auth-overlay" id="auth-overlay">
+            <div class="auth-modal">
+                <div class="auth-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <div class="auth-message" id="auth-message">Authentication Required</div>
+                <div class="auth-description" id="auth-description">
+                    Please log in to access this feature
+                </div>
+                <div class="action-buttons">
+                    <button class="cta-button" onclick="showScreen('onboarding-screen')">
+                        <i class="fas fa-sign-in-alt"></i> Go to Login
+                    </button>
+                    <button class="cta-button secondary-button mt-20" onclick="hideAuthOverlay()">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOADING OVERLAY -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+        </div>
+
+        <!-- HEADER -->
+        <div class="header" id="app-header">
+            <div class="logo">
+                <i class="fas fa-seedling"></i>
+                M-Kulima Connect
+            </div>
+            <div class="notification-badge" id="notification-badge">3</div>
+        </div>
+
+        <!-- ONBOARDING SCREEN -->
+        <div class="screen active" id="onboarding-screen">
+            <h1 class="welcome-text">Karibu! Welcome!</h1>
+            <p class="text-center mb-20">Connect directly with farmers/buyers</p>
+            
+            <div class="language-toggle">
+                <button class="lang-btn active" onclick="setLanguage('swahili')">Swahili</button>
+                <button class="lang-btn" onclick="setLanguage('english')">English</button>
+            </div>
+            
+            <input type="tel" class="phone-input" placeholder="+254 XXX XXX XXX" id="phone-input">
+            
+            <div class="text-center mt-20">
+                <p>Select your account type:</p>
+                <div class="action-buttons mt-20">
+                    <button class="cta-button secondary-button" onclick="setUserType('farmer')">👨‍🌾 I'm a Farmer</button>
+                    <button class="cta-button secondary-button" onclick="setUserType('buyer')">👩‍🍳 I'm a Buyer</button>
+                </div>
+            </div>
+            
+            <p class="text-center mt-20" style="font-size: 12px; color: var(--light-text);">
+                Note: One phone number can only register as either Farmer OR Buyer
+            </p>
+        </div>
+
+        <!-- FARMER DASHBOARD -->
+        <div class="screen" id="farmer-dashboard">
+            <div class="screen-header">
+                <h2 class="greeting">Habari, <span id="farmer-name">Juma</span>!</h2>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-earnings">24,500 Ksh</div>
+                    <div class="stat-label">Total Earnings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="active-listings">7</div>
+                    <div class="stat-label">Active Listings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="buyer-interest">12</div>
+                    <div class="stat-label">Interested Buyers</div>
+                </div>
+            </div>
+            
+            <button class="cta-button" onclick="navigateToSell()">
+                <i class="fas fa-upload"></i> SELL YOUR PRODUCE
+            </button>
+            
+            <div class="activity-list">
+                <h3 class="section-title">Recent Activity</h3>
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-tomato"></i>
+                    </div>
+                    <div>
+                        <div><strong>Tomatoes</strong> reserved by Mama Aisha</div>
+                        <small>2 hours ago</small>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div>
+                        <div>Payment received: <strong>2,400 Ksh</strong></div>
+                        <small>Today via M-Pesa</small>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-comment"></i>
+                    </div>
+                    <div>
+                        <div>New message about your <strong>Potatoes</strong></div>
+                        <small>Just now</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BUYER DASHBOARD -->
+        <div class="screen" id="buyer-dashboard">
+            <div class="screen-header">
+                <h2 class="greeting">Hello, <span id="buyer-name">Mama Aisha</span>!</h2>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-orders">18</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="active-orders">3</div>
+                    <div class="stat-label">Active Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="savings">4,200 Ksh</div>
+                    <div class="stat-label">Total Savings</div>
+                </div>
+            </div>
+            
+            <div class="activity-list">
+                <h3 class="section-title">Recent Orders</h3>
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-tomato"></i>
+                    </div>
+                    <div>
+                        <div><strong>Tomatoes</strong> from Juma K.</div>
+                        <small>Ready for pickup</small>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div>
+                        <div>Order completed: <strong>Avocados</strong></div>
+                        <small>Paid via M-Pesa</small>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div>
+                        <div><strong>Potatoes</strong> arriving tomorrow</div>
+                        <small>From Peter M.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CREATE LISTING SCREEN (FARMER ONLY) -->
+        <div class="screen" id="listing-screen">
+            <div class="screen-header">
+                <button class="back-btn dark-back-btn" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Sell Produce</h2>
+                <div></div>
+            </div>
+            
+            <div class="camera-container">
+                <video id="camera-preview" autoplay playsinline></video>
+                <canvas id="photo-canvas" style="display: none;"></canvas>
+                <div class="camera-controls">
+                    <button class="camera-btn" onclick="switchCamera()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="camera-btn capture-btn" onclick="capturePhoto()">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <button class="camera-btn" onclick="uploadPhoto()">
+                        <i class="fas fa-images"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <input type="file" id="photo-upload" accept="image/*" capture="environment" style="display: none;" onchange="handlePhotoUpload(event)">
+            
+            <div class="form-group">
+                <label class="form-label">Produce Type</label>
+                <select class="form-input" id="produce-type">
+                    <option value="">Select produce type</option>
+                    <option value="tomatoes">Tomatoes</option>
+                    <option value="avocados">Avocados</option>
+                    <option value="potatoes">Potatoes</option>
+                    <option value="spinach">Spinach</option>
+                    <option value="bananas">Bananas</option>
+                    <option value="carrots">Carrots</option>
+                    <option value="onions">Onions</option>
+                    <option value="cabbages">Cabbages</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Price per Unit (Ksh)</label>
+                <input type="number" class="form-input" placeholder="Enter price" id="price" min="1">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Quantity</label>
+                <div class="quantity-selector">
+                    <button class="unit-btn active" onclick="selectUnit('kgs')">KGs</button>
+                    <button class="unit-btn" onclick="selectUnit('buckets')">Buckets</button>
+                    <button class="unit-btn" onclick="selectUnit('sacks')">Sacks</button>
+                </div>
+                <input type="number" class="form-input mt-20" placeholder="Enter quantity" id="quantity" min="1">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Harvest Date</label>
+                <input type="date" class="form-input" id="harvest-date" value="<?php echo date('Y-m-d'); ?>">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Location</label>
+                <div id="map" class="map-container"></div>
+                <input type="text" class="form-input mt-20" placeholder="Enter location" id="location" readonly>
+            </div>
+            
+            <button class="cta-button" onclick="listProduce()">
+                <i class="fas fa-check"></i> LIST NOW
+            </button>
+        </div>
+
+        <!-- BUYER HOME SCREEN -->
+        <div class="screen" id="buyer-home">
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="Search produce..." id="search-input">
+                <button class="filter-btn" onclick="toggleFilters()">
+                    <i class="fas fa-filter"></i>
+                </button>
+            </div>
+            
+            <div class="filter-tags" id="filter-tags">
+                <div class="filter-tag active" onclick="filterProducts('all')">All</div>
+                <div class="filter-tag" onclick="filterProducts('vegetables')">Vegetables</div>
+                <div class="filter-tag" onclick="filterProducts('fruits')">Fruits</div>
+                <div class="filter-tag" onclick="filterProducts('nearby')">Near Me</div>
+                <div class="filter-tag" onclick="filterProducts('cheapest')">Cheapest</div>
+            </div>
+            
+            <div class="location-info">
+                <p><i class="fas fa-map-marker-alt" style="color: var(--primary-green);"></i> 
+                   <span id="current-location">Nairobi, Kenya</span>
+                   <button class="back-btn dark-back-btn" style="font-size: 12px;" onclick="updateLocation()">
+                       <i class="fas fa-sync-alt"></i>
+                   </button>
+                </p>
+            </div>
+            
+            <h3 class="section-title">Fresh Produce Nearby</h3>
+            
+            <div class="products-grid" id="products-grid">
+                <!-- Products loaded dynamically -->
+            </div>
+        </div>
+
+        <!-- PRODUCT DETAILS SCREEN -->
+        <div class="screen" id="product-details">
+            <div class="screen-header">
+                <button class="back-btn dark-back-btn" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Product Details</h2>
+                <button class="back-btn dark-back-btn">
+                    <i class="fas fa-share-alt"></i>
+                </button>
+            </div>
+            
+            <div class="product-hero">
+                <img id="detail-product-image" src="" alt="Product Image">
+            </div>
+            
+            <h2 id="detail-product-name">Fresh Tomatoes</h2>
+            <div class="product-price" id="detail-price">120 Ksh per kg</div>
+            
+            <div class="farmer-card">
+                <div class="farmer-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div>
+                    <h3 id="farmer-detail-name">Juma K.</h3>
+                    <div class="product-rating">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="far fa-star"></i>
+                        </div>
+                        <span>(42 reviews)</span>
+                    </div>
+                    <p id="farmer-location">Kiambu County • Farmer since 2018</p>
+                </div>
+            </div>
+            
+            <div class="detail-item">
+                <span>Available Quantity</span>
+                <strong id="detail-quantity">50 kg</strong>
+            </div>
+            <div class="detail-item">
+                <span>Harvested</span>
+                <strong id="detail-harvest">Today</strong>
+            </div>
+            <div class="detail-item">
+                <span>Minimum Order</span>
+                <strong>5 kg</strong>
+            </div>
+            
+            <div id="detail-map" class="map-container"></div>
+            
+            <div class="action-buttons">
+                <button class="cta-button secondary-button" onclick="startChatFromProduct()">
+                    <i class="fas fa-comment"></i> Message Farmer
+                </button>
+                <button class="cta-button" onclick="navigateToPayment()">
+                    <i class="fas fa-shopping-cart"></i> Buy Now
+                </button>
+            </div>
+        </div>
+
+        <!-- PAYMENT SCREEN -->
+        <div class="screen" id="payment-screen">
+            <div class="screen-header">
+                <button class="back-btn dark-back-btn" onclick="showScreen('product-details')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Complete Purchase</h2>
+                <div></div>
+            </div>
+            
+            <div class="payment-amount" id="payment-amount">
+                2,400 Ksh
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Quantity to Purchase (kg)</label>
+                <input type="number" class="form-input" id="purchase-quantity" value="20" min="1" onchange="updatePaymentAmount()">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Select Payment Method</label>
+                <div class="payment-methods">
+                    <div class="payment-method selected" onclick="selectPaymentMethod('mpesa')">
+                        <div class="payment-icon" style="background-color: #00A36C; color: white;">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="payment-info">
+                            <div class="payment-name">M-Pesa</div>
+                            <div class="payment-desc">Pay via Safaricom M-Pesa</div>
+                        </div>
+                        <i class="fas fa-check-circle" style="color: var(--primary-green);"></i>
+                    </div>
+                    
+                    <div class="payment-method" onclick="selectPaymentMethod('card')">
+                        <div class="payment-icon">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <div class="payment-info">
+                            <div class="payment-name">Credit/Debit Card</div>
+                            <div class="payment-desc">Pay with Visa/Mastercard</div>
+                        </div>
+                    </div>
+                    
+                    <div class="payment-method" onclick="selectPaymentMethod('cash')">
+                        <div class="payment-icon">
+                            <i class="fas fa-money-bill"></i>
+                        </div>
+                        <div class="payment-info">
+                            <div class="payment-name">Cash on Delivery</div>
+                            <div class="payment-desc">Pay when you receive produce</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="mpesa-payment" class="mpesa-form">
+                <h3 class="section-title">M-Pesa Payment</h3>
+                <div class="form-group">
+                    <label class="form-label">Enter your M-Pesa PIN</label>
+                    <input type="password" class="form-input" id="mpesa-pin" placeholder="Enter M-Pesa PIN" maxlength="4">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" class="form-input" id="mpesa-phone" placeholder="2547XX XXX XXX">
+                </div>
+                
+                <button class="cta-button" onclick="processMpesaPayment()">
+                    <i class="fas fa-lock"></i> Pay via M-Pesa
+                </button>
+                
+                <p class="text-center mt-20" style="font-size: 12px; color: var(--light-text);">
+                    You will receive an STK Push on your phone
+                </p>
+            </div>
+            
+            <div id="card-payment" class="mpesa-form" style="display: none;">
+                <h3 class="section-title">Card Payment</h3>
+                <!-- Card payment form would go here -->
+                <p>Card payment integration would be implemented here</p>
+            </div>
+        </div>
+
+        <!-- PAYMENT CONFIRMATION -->
+        <div class="screen" id="payment-confirmation">
+            <div class="profile-header" style="border-radius: 0 0 24px 24px; margin: -16px -16px 40px -16px;">
+                <div class="profile-avatar" style="background-color: white; color: var(--primary-green);">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="profile-name">Payment Successful!</div>
+                <div class="profile-role" id="payment-confirmation-amount">2,400 Ksh</div>
+            </div>
+            
+            <div class="profile-section">
+                <div class="profile-section-title">
+                    <i class="fas fa-receipt"></i> Order Details
+                </div>
+                <div class="profile-item">
+                    <span class="profile-item-label">Order ID</span>
+                    <span class="profile-item-value">MK-2024-0012</span>
+                </div>
+                <div class="profile-item">
+                    <span class="profile-item-label">Product</span>
+                    <span class="profile-item-value" id="confirmation-product">Tomatoes</span>
+                </div>
+                <div class="profile-item">
+                    <span class="profile-item-label">Quantity</span>
+                    <span class="profile-item-value" id="confirmation-quantity">20 kg</span>
+                </div>
+                <div class="profile-item">
+                    <span class="profile-item-label">Farmer</span>
+                    <span class="profile-item-value" id="confirmation-farmer">Juma K.</span>
+                </div>
+                <div class="profile-item">
+                    <span class="profile-item-label">Pickup Location</span>
+                    <span class="profile-item-value" id="confirmation-location">Kiambu County Market</span>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="cta-button" onclick="goToDashboard()">
+                    <i class="fas fa-home"></i> Go to Dashboard
+                </button>
+                <button class="cta-button secondary-button" onclick="startChatFromProduct()">
+                    <i class="fas fa-comment"></i> Message Farmer
+                </button>
+            </div>
+        </div>
+
+        <!-- MESSAGES SCREEN -->
+        <div class="screen" id="messages-screen">
+            <div class="messages-header">
+                <h2>Messages</h2>
+                <button class="cta-button" style="width: auto; padding: 8px 16px;">
+                    <i class="fas fa-edit"></i> New
+                </button>
+            </div>
+            
+            <input type="text" class="messages-search" placeholder="Search conversations..." id="message-search">
+            
+            <div class="conversation-list" id="conversation-list">
+                <!-- Conversations loaded dynamically -->
+            </div>
+        </div>
+
+        <!-- CHAT SCREEN -->
+        <div class="screen" id="chat-screen">
+            <div class="chat-header">
+                <button class="back-btn dark-back-btn" onclick="showScreen('messages-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="chat-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="chat-info">
+                    <div class="chat-name" id="chat-with-name">Mama Aisha</div>
+                    <div class="chat-status" id="chat-status">Online</div>
+                </div>
+                <button class="back-btn dark-back-btn">
+                    <i class="fas fa-phone"></i>
+                </button>
+            </div>
+            
+            <div class="chat-messages" id="chat-messages">
+                <!-- Messages loaded dynamically -->
+            </div>
+            
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" placeholder="Type your message..." id="chat-input">
+                <button class="send-button" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- PROFILE SCREEN -->
+        <div class="screen" id="profile-screen">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="profile-name" id="profile-name">Juma K.</div>
+                <div class="profile-role" id="profile-role">Farmer</div>
+                <div class="profile-rating">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="far fa-star"></i>
+                    <span>4.2/5 (42 reviews)</span>
+                </div>
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="profile-listings">47</div>
+                        <div class="profile-stat-label">Listings</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="profile-rating-value">92%</div>
+                        <div class="profile-stat-label">Rating</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="profile-since">2y</div>
+                        <div class="profile-stat-label">Member</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-section">
+                <div class="profile-section-title">
+                    <i class="fas fa-user-circle"></i> Account Information
+                </div>
+                <div class="profile-item">
+                    <span class="profile-item-label">Account Type</span>
+                    <span class="profile-item-value" id="profile-account-type">Farmer</span>
+                </div>
+                <div class="profile-item">
+                    <span class="profile-item-label">Phone</span>
+                    <span class="profile-item-value" id="profile-phone">+254 712 345 678</span>
+                </div>
+                <div class="profile-item">
+                    <span class="profile-item-label">Location</span>
+                    <span class="profile-item-value" id="profile-location">Kiambu County</span>
+                </div>
+                <div class="profile-item">
+                    <span class="profile-item-label">Joined</span>
+                    <span class="profile-item-value" id="profile-joined">March 2018</span>
+                </div>
+            </div>
+            
+            <div class="profile-actions">
+                <button class="profile-action-btn" onclick="showScreen('edit-profile')">
+                    <i class="fas fa-edit"></i> Edit Profile
+                </button>
+                <button class="profile-action-btn">
+                    <i class="fas fa-bell"></i> Notifications
+                </button>
+                <button class="profile-action-btn" onclick="showScreen('payment-history')">
+                    <i class="fas fa-history"></i> Payment History
+                </button>
+                <button class="profile-action-btn">
+                    <i class="fas fa-question-circle"></i> Help & Support
+                </button>
+                <button class="profile-action-btn danger-button" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAVIGATION -->
+        <div class="bottom-nav" id="bottom-nav">
+            <button class="nav-item" onclick="navigateToDashboard()">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </button>
+            <!-- Sell button only shows for farmers -->
+            <button class="nav-item" id="sell-button" onclick="navigateToSell()" style="display: none;">
+                <i class="fas fa-upload"></i>
+                <span>Sell</span>
+            </button>
+            <button class="nav-item" onclick="navigateToBrowse()">
+                <i class="fas fa-search"></i>
+                <span>Browse</span>
+            </button>
+            <button class="nav-item" onclick="navigateToMessages()">
+                <i class="fas fa-comment"></i>
+                <span>Messages</span>
+            </button>
+            <button class="nav-item" onclick="navigateToProfile()">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Leaflet Maps JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // ==================== APP STATE ====================
+        let currentUser = null;
+        let currentUserType = null;
+        let currentScreen = 'onboarding-screen';
+        let currentLanguage = 'swahili';
+        let selectedProduct = null;
+        let currentChat = null;
+        let map = null;
+        let userLocation = null;
+        let stream = null;
+        let frontCamera = false;
+        
+        // Registered phone numbers database (in production, this would be on a server)
+        const registeredUsers = {
+            // Format: phone: {type: 'farmer'|'buyer', name: string, joined: date}
+            '+254712345678': {type: 'farmer', name: 'Juma K.', joined: '2018-03-15'},
+            '+254723456789': {type: 'buyer', name: 'Mama Aisha', joined: '2019-07-22'}
+        };
+        
+        // Product database
+        const products = [
+            { 
+                id: 1, 
+                name: "Fresh Tomatoes", 
+                price: 120, 
+                unit: "kg",
+                distance: "15km", 
+                rating: 4.2, 
+                farmer: "Juma K.", 
+                quantity: 50,
+                type: "vegetables",
+                location: {lat: -1.2921, lng: 36.8219}, // Nairobi
+                image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&h=300&fit=crop",
+                harvestDate: "2024-03-15",
+                farmerPhone: "+254712345678"
+            },
+            { 
+                id: 2, 
+                name: "Ripe Avocados", 
+                price: 80, 
+                unit: "kg",
+                distance: "8km", 
+                rating: 4.8, 
+                farmer: "Mary W.", 
+                quantity: 30,
+                type: "fruits",
+                location: {lat: -1.3032, lng: 36.7145}, // Kiambu
+                image: "https://images.unsplash.com/photo-1528825871115-3581a5387919?w=400&h=300&fit=crop",
+                harvestDate: "2024-03-14",
+                farmerPhone: "+254734567890"
+            }
+        ];
+        
+        // Conversations database
+        const conversations = [
+            { id: 1, name: "Mama Aisha", preview: "I'm interested in your tomatoes", time: "10:30", unread: 3, avatar: "👩‍🍳", online: true },
+            { id: 2, name: "Hotel Green", preview: "Can you deliver 50kg potatoes?", time: "Yesterday", unread: 0, avatar: "🏨", online: false }
+        ];
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            updateNavigationState();
+        });
+
+        function initializeApp() {
+            // Check if user is already logged in
+            const savedUser = localStorage.getItem('mkulima_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                currentUserType = currentUser.type;
+                showDashboard();
+            }
+            
+            // Initialize maps
+            setTimeout(initializeMap, 500);
+            
+            // Initialize camera access
+            initializeCamera();
+            
+            // Load initial data
+            loadProducts();
+            loadConversations();
+            
+            // Update navigation state
+            updateNavigationState();
+        }
+
+        // ==================== AUTHENTICATION FUNCTIONS ====================
+        function isLoggedIn() {
+            return currentUser !== null;
+        }
+
+        function requireAuth(action, customMessage = null) {
+            if (!isLoggedIn()) {
+                showAuthOverlay(
+                    customMessage || "Authentication Required",
+                    "Please log in to access this feature"
+                );
+                return false;
+            }
+            
+            // Check specific permissions
+            if (action === 'sell' && currentUserType !== 'farmer') {
+                showAuthOverlay(
+                    "Farmer Account Required",
+                    "Only registered farmers can sell produce"
+                );
+                return false;
+            }
+            
+            if (action === 'buy' && currentUserType !== 'buyer') {
+                showAuthOverlay(
+                    "Buyer Account Required",
+                    "Only registered buyers can purchase produce"
+                );
+                return false;
+            }
+            
+            return true;
+        }
+
+        function showAuthOverlay(title, message) {
+            document.getElementById('auth-message').textContent = title;
+            document.getElementById('auth-description').textContent = message;
+            document.getElementById('auth-overlay').classList.add('active');
+            
+            // Auto-hide after 5 seconds
+            setTimeout(hideAuthOverlay, 5000);
+        }
+
+        function hideAuthOverlay() {
+            document.getElementById('auth-overlay').classList.remove('active');
+        }
+
+        // ==================== NAVIGATION FUNCTIONS ====================
+        function navigateToDashboard() {
+            if (!requireAuth('dashboard')) return;
+            goToDashboard();
+        }
+
+        function navigateToSell() {
+            if (!requireAuth('sell')) return;
+            showScreen('listing-screen');
+        }
+
+        function navigateToBrowse() {
+            if (!requireAuth('browse')) return;
+            showScreen('buyer-home');
+        }
+
+        function navigateToMessages() {
+            if (!requireAuth('messages')) return;
+            showScreen('messages-screen');
+        }
+
+        function navigateToProfile() {
+            if (!requireAuth('profile')) return;
+            showScreen('profile-screen');
+        }
+
+        function navigateToPayment() {
+            if (!requireAuth('buy')) return;
+            showScreen('payment-screen');
+        }
+
+        function updateNavigationState() {
+            const isLoggedInUser = isLoggedIn();
+            const navItems = document.querySelectorAll('.nav-item');
+            
+            navItems.forEach(item => {
+                if (item.id !== 'sell-button') {
+                    if (!isLoggedInUser) {
+                        item.classList.add('disabled');
+                    } else {
+                        item.classList.remove('disabled');
+                    }
+                }
+            });
+            
+            // Update sell button separately
+            const sellButton = document.getElementById('sell-button');
+            if (sellButton) {
+                if (isLoggedInUser && currentUserType === 'farmer') {
+                    sellButton.style.display = 'flex';
+                    sellButton.classList.remove('disabled');
+                } else {
+                    sellButton.style.display = 'none';
+                }
+            }
+        }
+
+        // ==================== USER MANAGEMENT ====================
+        function setUserType(type) {
+            const phone = document.getElementById('phone-input').value.trim();
+            
+            if (!phone || phone.length < 10) {
+                alert("Please enter a valid phone number");
+                return;
+            }
+            
+            // Check if phone is already registered
+            if (registeredUsers[phone]) {
+                const existingUser = registeredUsers[phone];
+                if (existingUser.type !== type) {
+                    alert(`This number is already registered as a ${existingUser.type}. Please use a different number or contact support to change account type.`);
+                    return;
+                }
+                // Existing user - login
+                currentUser = {
+                    phone: phone,
+                    type: existingUser.type,
+                    name: existingUser.name,
+                    joined: existingUser.joined
+                };
+            } else {
+                // New user - register
+                const name = type === 'farmer' ? 'Juma K.' : 'Mama Aisha';
+                registeredUsers[phone] = {
+                    type: type,
+                    name: name,
+                    joined: new Date().toISOString().split('T')[0]
+                };
+                
+                currentUser = {
+                    phone: phone,
+                    type: type,
+                    name: name,
+                    joined: registeredUsers[phone].joined
+                };
+            }
+            
+            // Save user to localStorage
+            localStorage.setItem('mkulima_user', JSON.stringify(currentUser));
+            currentUserType = type;
+            
+            // Show loading
+            showLoading();
+            
+            // Simulate verification
+            setTimeout(() => {
+                hideLoading();
+                showDashboard();
+                updateNavigationState();
+            }, 1500);
+        }
+
+        function showDashboard() {
+            if (currentUserType === 'farmer') {
+                // Update farmer dashboard
+                document.getElementById('farmer-name').textContent = currentUser.name.split(' ')[0];
+                document.getElementById('profile-name').textContent = currentUser.name;
+                document.getElementById('profile-role').textContent = 'Farmer';
+                document.getElementById('profile-account-type').textContent = 'Farmer';
+                document.getElementById('profile-phone').textContent = currentUser.phone;
+                document.getElementById('profile-joined').textContent = formatDate(currentUser.joined);
+                
+                // Show sell button for farmers
+                document.getElementById('sell-button').style.display = 'flex';
+                
+                showScreen('farmer-dashboard');
+            } else {
+                // Update buyer dashboard
+                document.getElementById('buyer-name').textContent = currentUser.name;
+                document.getElementById('profile-name').textContent = currentUser.name;
+                document.getElementById('profile-role').textContent = 'Buyer';
+                document.getElementById('profile-account-type').textContent = 'Buyer';
+                document.getElementById('profile-phone').textContent = currentUser.phone;
+                document.getElementById('profile-joined').textContent = formatDate(currentUser.joined);
+                
+                // Hide sell button for buyers
+                document.getElementById('sell-button').style.display = 'none';
+                
+                showScreen('buyer-dashboard');
+            }
+            
+            updateNavigationState();
+        }
+
+        function logout() {
+            if (confirm("Are you sure you want to logout?")) {
+                localStorage.removeItem('mkulima_user');
+                currentUser = null;
+                currentUserType = null;
+                showScreen('onboarding-screen');
+                document.getElementById('phone-input').value = '';
+                
+                // Stop camera stream
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+                
+                updateNavigationState();
+            }
+        }
+
+        // ==================== SCREEN MANAGEMENT ====================
+        function showScreen(screenId) {
+            // Check authentication for protected screens
+            const protectedScreens = [
+                'farmer-dashboard', 'buyer-dashboard', 'listing-screen', 
+                'buyer-home', 'product-details', 'payment-screen', 
+                'payment-confirmation', 'messages-screen', 'chat-screen', 'profile-screen'
+            ];
+            
+            if (protectedScreens.includes(screenId) && !isLoggedIn()) {
+                showAuthOverlay(
+                    "Login Required",
+                    "Please log in to access this feature"
+                );
+                return;
+            }
+            
+            // Check role-specific permissions
+            if (screenId === 'listing-screen' && currentUserType !== 'farmer') {
+                showAuthOverlay(
+                    "Farmer Account Required",
+                    "Only registered farmers can sell produce"
+                );
+                return;
+            }
+            
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show selected screen
+            document.getElementById(screenId).classList.add('active');
+            currentScreen = screenId;
+            
+            // Update navigation
+            updateNavigation();
+            
+            // Handle screen-specific initialization
+            switch(screenId) {
+                case 'listing-screen':
+                    if (currentUserType !== 'farmer') {
+                        goToDashboard();
+                        return;
+                    }
+                    startCamera();
+                    initializeListingMap();
+                    break;
+                case 'product-details':
+                    if (selectedProduct) {
+                        initializeProductMap();
+                    }
+                    break;
+                case 'buyer-home':
+                    loadProducts();
+                    break;
+            }
+        }
+
+        function goBack() {
+            switch(currentScreen) {
+                case 'listing-screen':
+                    goToDashboard();
+                    break;
+                case 'product-details':
+                    showScreen('buyer-home');
+                    break;
+                default:
+                    goToDashboard();
+            }
+        }
+
+        function goToDashboard() {
+            if (!isLoggedIn()) {
+                showScreen('onboarding-screen');
+                return;
+            }
+            
+            if (currentUserType === 'farmer') {
+                showScreen('farmer-dashboard');
+            } else {
+                showScreen('buyer-dashboard');
+            }
+        }
+
+        function updateNavigation() {
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Set active based on current screen
+            if (currentScreen === 'farmer-dashboard' || currentScreen === 'buyer-dashboard') {
+                navItems[0].classList.add('active');
+            } else if (currentScreen === 'listing-screen') {
+                navItems[1].classList.add('active');
+            } else if (currentScreen === 'buyer-home') {
+                navItems[2].classList.add('active');
+            } else if (currentScreen === 'messages-screen' || currentScreen === 'chat-screen') {
+                navItems[3].classList.add('active');
+            } else if (currentScreen === 'profile-screen') {
+                navItems[4].classList.add('active');
+            }
+        }
+
+        // ==================== CAMERA FUNCTIONALITY ====================
+        async function initializeCamera() {
+            try {
+                // Check if camera is available
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    console.warn("Camera API not available");
+                    return;
+                }
+            } catch (error) {
+                console.error("Camera initialization error:", error);
+            }
+        }
+
+        async function startCamera() {
+            try {
+                // Stop existing stream
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+                
+                const constraints = {
+                    video: {
+                        facingMode: frontCamera ? "user" : "environment",
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false
+                };
+                
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                const video = document.getElementById('camera-preview');
+                video.srcObject = stream;
+            } catch (error) {
+                console.error("Camera error:", error);
+                alert("Unable to access camera. Please check permissions.");
+            }
+        }
+
+        function switchCamera() {
+            frontCamera = !frontCamera;
+            startCamera();
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('camera-preview');
+            const canvas = document.getElementById('photo-canvas');
+            const context = canvas.getContext('2d');
+            
+            // Set canvas dimensions to match video
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            // Draw video frame to canvas
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // Convert to data URL
+            const photoData = canvas.toDataURL('image/jpeg');
+            
+            // Store photo data for later use
+            localStorage.setItem('captured_photo', photoData);
+            
+            alert("Photo captured! You can now fill in the product details.");
+        }
+
+        function uploadPhoto() {
+            document.getElementById('photo-upload').click();
+        }
+
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const photoData = e.target.result;
+                    localStorage.setItem('captured_photo', photoData);
+                    alert("Photo uploaded! You can now fill in the product details.");
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // ==================== MAPS FUNCTIONALITY ====================
+        function initializeMap() {
+            // Default to Nairobi coordinates
+            const defaultLocation = [-1.2921, 36.8219];
+            
+            map = L.map('map').setView(defaultLocation, 13);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            
+            // Add marker
+            const marker = L.marker(defaultLocation).addTo(map)
+                .bindPopup('Your current location')
+                .openPopup();
+            
+            // Try to get user's actual location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLocation = [position.coords.latitude, position.coords.longitude];
+                        map.setView(userLocation, 13);
+                        marker.setLatLng(userLocation);
+                        updateUserLocationDisplay(userLocation);
+                    },
+                    (error) => {
+                        console.warn("Geolocation error:", error);
+                        updateUserLocationDisplay(defaultLocation);
+                    }
+                );
+            } else {
+                updateUserLocationDisplay(defaultLocation);
+            }
+        }
+
+        function initializeListingMap() {
+            setTimeout(() => {
+                const listingMap = L.map('map').setView([-1.2921, 36.8219], 13);
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(listingMap);
+                
+                // Add draggable marker
+                const marker = L.marker([-1.2921, 36.8219], {draggable: true}).addTo(listingMap);
+                
+                marker.on('dragend', function(event) {
+                    const position = marker.getLatLng();
+                    updateLocationInput(position.lat, position.lng);
+                });
+                
+                // Update location input when marker is dragged
+                function updateLocationInput(lat, lng) {
+                    // Reverse geocoding would go here
+                    document.getElementById('location').value = `Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)}`;
+                }
+                
+                // Initial location update
+                updateLocationInput(-1.2921, 36.8219);
+            }, 500);
+        }
+
+        function initializeProductMap() {
+            if (!selectedProduct) return;
+            
+            setTimeout(() => {
+                const productMap = L.map('detail-map').setView(
+                    [selectedProduct.location.lat, selectedProduct.location.lng], 
+                    13
+                );
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(productMap);
+                
+                L.marker([selectedProduct.location.lat, selectedProduct.location.lng])
+                    .addTo(productMap)
+                    .bindPopup('Farm Location')
+                    .openPopup();
+            }, 500);
+        }
+
+        function updateLocation() {
+            if (navigator.geolocation) {
+                showLoading();
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLocation = [position.coords.latitude, position.coords.longitude];
+                        document.getElementById('current-location').textContent = 
+                            `Lat: ${position.coords.latitude.toFixed(4)}, Lng: ${position.coords.longitude.toFixed(4)}`;
+                        hideLoading();
+                        loadProducts(); // Reload products with new location
+                    },
+                    (error) => {
+                        console.error("Location error:", error);
+                        hideLoading();
+                        alert("Unable to get location. Using default location.");
+                    }
+                );
+            }
+        }
+
+        function updateUserLocationDisplay(coords) {
+            if (coords && coords.length === 2) {
+                document.getElementById('current-location').textContent = 
+                    `Lat: ${coords[0].toFixed(4)}, Lng: ${coords[1].toFixed(4)}`;
+            }
+        }
+
+        // ==================== PRODUCT MANAGEMENT ====================
+        function loadProducts(filter = 'all') {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+            
+            let filteredProducts = [...products];
+            
+            // Apply filters
+            if (filter === 'vegetables') {
+                filteredProducts = products.filter(p => p.type === 'vegetables');
+            } else if (filter === 'fruits') {
+                filteredProducts = products.filter(p => p.type === 'fruits');
+            } else if (filter === 'nearby' && userLocation) {
+                // Sort by distance (simplified)
+                filteredProducts.sort((a, b) => {
+                    const distA = calculateDistance(userLocation[0], userLocation[1], a.location.lat, a.location.lng);
+                    const distB = calculateDistance(userLocation[0], userLocation[1], b.location.lat, b.location.lng);
+                    return distA - distB;
+                });
+            } else if (filter === 'cheapest') {
+                filteredProducts.sort((a, b) => a.price - b.price);
+            }
+            
+            // Calculate distances if user location is available
+            filteredProducts.forEach(product => {
+                let distance = product.distance;
+                if (userLocation) {
+                    const dist = calculateDistance(
+                        userLocation[0], userLocation[1],
+                        product.location.lat, product.location.lng
+                    );
+                    distance = `${dist.toFixed(1)}km`;
+                }
+                
+                const stars = getStarRating(product.rating);
+                
+                grid.innerHTML += `
+                    <div class="product-card" onclick="viewProductDetails(${product.id})">
+                        <div class="product-image">
+                            <img src="${product.image}" alt="${product.name}" onerror="this.src='https://via.placeholder.com/400x300/27AE60/FFFFFF?text=${product.name}'">
+                        </div>
+                        <div class="product-info">
+                            <h3>${product.name}</h3>
+                            <div class="product-price">${product.price} Ksh per ${product.unit}</div>
+                            <div class="product-distance">🚗 ${distance} away</div>
+                            <div class="product-rating">
+                                <div class="stars">${stars}</div>
+                                <span>(${product.rating.toFixed(1)})</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filterProducts(filterType) {
+            // Update active filter
+            document.querySelectorAll('.filter-tag').forEach(tag => {
+                tag.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Load filtered products
+            loadProducts(filterType);
+        }
+
+        function viewProductDetails(productId) {
+            if (!requireAuth('browse')) return;
+            
+            selectedProduct = products.find(p => p.id === productId);
+            
+            if (selectedProduct) {
+                // Update product details
+                document.getElementById('detail-product-name').textContent = selectedProduct.name;
+                document.getElementById('detail-price').textContent = `${selectedProduct.price} Ksh per ${selectedProduct.unit}`;
+                document.getElementById('farmer-detail-name').textContent = selectedProduct.farmer;
+                document.getElementById('farmer-location').textContent = `Kiambu County • Farmer since 2018`;
+                document.getElementById('detail-quantity').textContent = `${selectedProduct.quantity} ${selectedProduct.unit}`;
+                document.getElementById('detail-harvest').textContent = formatDate(selectedProduct.harvestDate);
+                document.getElementById('detail-product-image').src = selectedProduct.image;
+                document.getElementById('detail-product-image').alt = selectedProduct.name;
+                
+                // Update confirmation screen
+                document.getElementById('confirmation-product').textContent = selectedProduct.name;
+                document.getElementById('confirmation-farmer').textContent = selectedProduct.farmer;
+                document.getElementById('confirmation-quantity').textContent = `20 ${selectedProduct.unit}`;
+                document.getElementById('confirmation-location').textContent = 'Kiambu County Market';
+                
+                // Update payment amount
+                updatePaymentAmount();
+                
+                showScreen('product-details');
+            }
+        }
+
+        function listProduce() {
+            if (!requireAuth('sell')) return;
+            
+            const produceType = document.getElementById('produce-type').value;
+            const price = document.getElementById('price').value;
+            const quantity = document.getElementById('quantity').value;
+            const harvestDate = document.getElementById('harvest-date').value;
+            const location = document.getElementById('location').value;
+            
+            // Validate inputs
+            if (!produceType || !price || !quantity || !harvestDate || !location) {
+                alert("Please fill in all fields");
+                return;
+            }
+            
+            // Check if photo was captured
+            if (!localStorage.getItem('captured_photo')) {
+                alert("Please take or upload a photo of your produce");
+                return;
+            }
+            
+            showLoading();
+            
+            // Simulate API call
+            setTimeout(() => {
+                // In a real app, this would send data to backend
+                alert(`Successfully listed ${quantity} ${produceType} at ${price} Ksh per unit!`);
+                
+                // Update dashboard stats
+                const activeListings = document.getElementById('active-listings');
+                activeListings.textContent = parseInt(activeListings.textContent) + 1;
+                
+                // Clear form
+                document.getElementById('produce-type').value = '';
+                document.getElementById('price').value = '';
+                document.getElementById('quantity').value = '';
+                document.getElementById('location').value = '';
+                localStorage.removeItem('captured_photo');
+                
+                // Stop camera
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+                
+                hideLoading();
+                goToDashboard();
+            }, 1500);
+        }
+
+        // ==================== PAYMENT FUNCTIONALITY ====================
+        function selectPaymentMethod(method) {
+            // Update UI
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.target.closest('.payment-method').classList.add('selected');
+            
+            // Show relevant payment form
+            document.getElementById('mpesa-payment').style.display = method === 'mpesa' ? 'block' : 'none';
+            document.getElementById('card-payment').style.display = method === 'card' ? 'block' : 'none';
+        }
+
+        function updatePaymentAmount() {
+            if (!selectedProduct) return;
+            
+            const quantity = parseInt(document.getElementById('purchase-quantity').value) || 1;
+            const total = selectedProduct.price * quantity;
+            
+            document.getElementById('payment-amount').textContent = `${total.toLocaleString()} Ksh`;
+            document.getElementById('payment-confirmation-amount').textContent = `${total.toLocaleString()} Ksh`;
+            document.getElementById('confirmation-quantity').textContent = `${quantity} ${selectedProduct.unit}`;
+        }
+
+        function processMpesaPayment() {
+            if (!requireAuth('buy')) return;
+            
+            const pin = document.getElementById('mpesa-pin').value;
+            const phone = document.getElementById('mpesa-phone').value;
+            
+            if (!pin || pin.length !== 4) {
+                alert("Please enter a valid 4-digit M-Pesa PIN");
+                return;
+            }
+            
+            if (!phone || phone.length < 10) {
+                alert("Please enter a valid phone number");
+                return;
+            }
+            
+            showLoading();
+            
+            // Simulate M-Pesa payment processing
+            setTimeout(() => {
+                hideLoading();
+                
+                // Simulate successful payment
+                showScreen('payment-confirmation');
+                
+                // Clear payment form
+                document.getElementById('mpesa-pin').value = '';
+                document.getElementById('mpesa-phone').value = '';
+                
+                // Update buyer dashboard stats
+                if (currentUserType === 'buyer') {
+                    const totalOrders = document.getElementById('total-orders');
+                    totalOrders.textContent = parseInt(totalOrders.textContent) + 1;
+                    
+                    const activeOrders = document.getElementById('active-orders');
+                    activeOrders.textContent = parseInt(activeOrders.textContent) + 1;
+                }
+            }, 2000);
+        }
+
+        // ==================== MESSAGES FUNCTIONALITY ====================
+        function loadConversations() {
+            const list = document.getElementById('conversation-list');
+            list.innerHTML = '';
+            
+            conversations.forEach(conv => {
+                const unreadBadge = conv.unread > 0 ? 
+                    `<div class="unread-badge">${conv.unread}</div>` : '';
+                
+                list.innerHTML += `
+                    <div class="conversation-item ${conv.unread > 0 ? 'unread' : ''}" onclick="openChat(${conv.id})">
+                        <div class="conversation-avatar">
+                            ${conv.avatar}
+                        </div>
+                        <div class="conversation-info">
+                            <div class="conversation-name">${conv.name}</div>
+                            <div class="conversation-preview">${conv.preview}</div>
+                        </div>
+                        <div>
+                            <div class="conversation-time">${conv.time}</div>
+                            ${unreadBadge}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function openChat(conversationId) {
+            if (!requireAuth('messages')) return;
+            
+            currentChat = conversations.find(c => c.id === conversationId);
+            if (currentChat) {
+                document.getElementById('chat-with-name').textContent = currentChat.name;
+                document.getElementById('chat-status').textContent = currentChat.online ? 'Online' : 'Last seen 2h ago';
+                loadChatMessages();
+                showScreen('chat-screen');
+            }
+        }
+
+        function loadChatMessages() {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = '';
+            
+            // Sample messages
+            const messages = [
+                { id: 1, sender: "them", text: "Habari! I'm interested in your tomatoes", time: "10:25" },
+                { id: 2, sender: "them", text: "What's your best price for 20kg?", time: "10:26" },
+                { id: 3, sender: "me", text: "Karibu! For 20kg I can do 110 Ksh per kg", time: "10:28" },
+                { id: 4, sender: "me", text: "They were harvested this morning, very fresh", time: "10:28" },
+                { id: 5, sender: "them", text: "Perfect! Can I pick up tomorrow morning?", time: "10:30" }
+            ];
+            
+            messages.forEach(msg => {
+                const messageClass = msg.sender === 'me' ? 'sent' : 'received';
+                container.innerHTML += `
+                    <div class="message ${messageClass}">
+                        <div>${msg.text}</div>
+                        <div class="message-time">${msg.time}</div>
+                    </div>
+                `;
+            });
+            
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendMessage() {
+            if (!requireAuth('messages')) return;
+            
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (message) {
+                const container = document.getElementById('chat-messages');
+                const now = new Date();
+                const time = `${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`;
+                
+                container.innerHTML += `
+                    <div class="message sent">
+                        <div>${message}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+                
+                input.value = '';
+                
+                // Auto-reply after 1 second
+                setTimeout(() => {
+                    const replies = [
+                        "Asante! I'll confirm the pickup time.",
+                        "Great! I'll prepare the order.",
+                        "Perfect. See you tomorrow!"
+                    ];
+                    const reply = replies[Math.floor(Math.random() * replies.length)];
+                    
+                    container.innerHTML += `
+                        <div class="message received">
+                            <div>${reply}</div>
+                            <div class="message-time">${time}</div>
+                        </div>
+                    `;
+                    
+                    // Scroll to bottom
+                    container.scrollTop = container.scrollHeight;
+                }, 1000);
+                
+                // Scroll to bottom
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        function startChatFromProduct() {
+            if (!requireAuth('messages')) return;
+            
+            if (!selectedProduct) return;
+            
+            // Create a new conversation for this product
+            currentChat = {
+                id: 99,
+                name: selectedProduct.farmer,
+                preview: `Regarding your ${selectedProduct.name}`,
+                time: "Now",
+                unread: 0,
+                avatar: "👨‍🌾",
+                online: true
+            };
+            
+            document.getElementById('chat-with-name').textContent = currentChat.name;
+            document.getElementById('chat-status').textContent = 'Online';
+            showScreen('chat-screen');
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            
+            // Update language buttons
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (lang === 'swahili') {
+                document.querySelector('.lang-btn:nth-child(1)').classList.add('active');
+                updateUITextSwahili();
+            } else {
+                document.querySelector('.lang-btn:nth-child(2)').classList.add('active');
+                updateUITextEnglish();
+            }
+        }
+
+        function updateUITextSwahili() {
+            document.querySelector('.welcome-text').textContent = "Karibu!";
+            document.querySelector('.phone-input').placeholder = "+254 XXX XXX XXX";
+        }
+
+        function updateUITextEnglish() {
+            document.querySelector('.welcome-text').textContent = "Welcome!";
+            document.querySelector('.phone-input').placeholder = "+254 XXX XXX XXX";
+        }
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Earth's radius in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = 
+                Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        function getStarRating(rating) {
+            const fullStars = Math.floor(rating);
+            const halfStar = rating % 1 >= 0.5;
+            const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+            
+            let stars = '';
+            for (let i = 0; i < fullStars; i++) stars += '<i class="fas fa-star"></i>';
+            if (halfStar) stars += '<i class="fas fa-star-half-alt"></i>';
+            for (let i = 0; i < emptyStars; i++) stars += '<i class="far fa-star"></i>';
+            
+            return stars;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        function showLoading() {
+            document.getElementById('loading').classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+        }
+
+        function toggleFilters() {
+            const filterTags = document.getElementById('filter-tags');
+            filterTags.style.display = filterTags.style.display === 'none' ? 'flex' : 'none';
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        document.getElementById('search-input').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            // Filter products based on search term
+            // Implementation would go here
+        });
+
+        document.getElementById('message-search').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            // Filter conversations based on search term
+            // Implementation would go here
+        });
+
+        document.getElementById('chat-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Handle Enter key in phone input
+        document.getElementById('phone-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                // Focus on next element or submit
+            }
+        });
+
+        // Handle browser back button
+        window.addEventListener('popstate', function(event) {
+            goBack();
+        });
+
+        // Prevent right-click on navigation items
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+        });
+
+        // Disable navigation clicks when not logged in
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.nav-item.disabled')) {
+                e.preventDefault();
+                e.stopPropagation();
+                showAuthOverlay(
+                    "Login Required",
+                    "Please log in to access app features"
+                );
+            }
+        });
+    </script>
+</body>
+</html>
